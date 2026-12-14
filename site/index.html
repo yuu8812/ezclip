@@ -29,13 +29,11 @@
         <p class="summary">Named clipboard history for coding agents on your Mac.</p>
 
         <div class="install-block">
-          <span class="install-label" id="install-label">Build from source · Apple Silicon Mac</span>
+          <span class="install-label" id="install-label">Homebrew · Apple Silicon Mac</span>
           <div class="install-well">
-            <code class="install-code" id="install-cmd" aria-labelledby="install-label"><span class="prompt" aria-hidden="true">$ </span><span class="syn-cmd">git</span> clone <span class="syn-arg">https://github.com/yuu8812/ezclip.git</span> &amp;&amp;
-  <span class="syn-cmd">cd</span> ezclip &amp;&amp; <span class="syn-cmd">make</span> install</code>
-            <button type="button" class="copy-btn" id="copy-btn" data-copy="git clone https://github.com/yuu8812/ezclip.git &amp;&amp; cd ezclip &amp;&amp; make install" aria-live="polite">Copy</button>
+            <code class="install-code" aria-labelledby="install-label"><span class="prompt" aria-hidden="true">$ </span><span id="install-cmd"><span class="syn-cmd">brew</span> install <span class="syn-arg">yuu8812/tap/ezclip</span></span></code>
+            <button type="button" class="copy-btn" id="copy-btn" aria-live="polite">Copy</button>
           </div>
-          <span class="install-label">Add <code>~/.local/bin</code> to your PATH if needed.</span>
         </div>
 
         <pre class="usage" aria-label="Two agents sharing a Mac"><span class="syn-comment"># For the human to paste</span>
@@ -95,7 +93,7 @@
       };
 
       btn.addEventListener("click", async () => {
-        const text = btn.dataset.copy || "";
+        const text = document.getElementById("install-cmd").textContent;
         try {
           if (navigator.clipboard && window.isSecureContext) {
             await navigator.clipboard.writeText(text);

@@ -19,7 +19,16 @@ One Mac clipboard, one history per key. If another agent copies over your messag
 
 ## Install
 
-On an Apple Silicon Mac with Xcode Command Line Tools, run
+On an Apple Silicon Mac with Xcode Command Line Tools, install from the [Homebrew tap](https://github.com/yuu8812/homebrew-tap).
+
+```sh
+brew install yuu8812/tap/ezclip
+```
+
+Homebrew verifies the [release archive](https://github.com/yuu8812/ezclip/releases/latest) and builds from source. To update, run `brew update && brew upgrade yuu8812/tap/ezclip`.
+
+<details>
+<summary>Install from a Git checkout</summary>
 
 ```sh
 git clone https://github.com/yuu8812/ezclip.git &&
@@ -27,6 +36,10 @@ git clone https://github.com/yuu8812/ezclip.git &&
 ```
 
 Add `~/.local/bin` to your `PATH` if needed. Use `REPLACE=1` to upgrade or `PREFIX=...` to change the install location.
+
+</details>
+
+If you have both installations, `which -a ezclip` shows which command takes precedence.
 
 ## Agent setup
 
@@ -85,7 +98,9 @@ Ordinary copies are never recorded automatically. Explicit `capture` refuses ite
 
 Each key keeps unexpired versions from its last 30 saves. Entries expire after 30 days (`2592000000` ms) by default, swept lazily on the next store access. Shortening `ttl` deletes expired entries across all keys immediately.
 
-To remove ezclip and its data, run `ezclip uninstall --yes` for a default `~/.local` install. Remove custom `PREFIX` installs manually after `ezclip purge --yes`. Deleting stored data leaves the current Mac clipboard unchanged.
+To remove the Homebrew installation, run `brew uninstall yuu8812/tap/ezclip`. Your clips and settings stay on disk. To delete them too, run `ezclip purge --yes` **before** uninstalling. All installations under the same user share that data.
+
+For a default `~/.local` source install, `ezclip uninstall --yes` removes the command, manual and data. Remove custom `PREFIX` installs manually. Deleting stored data leaves the current Mac clipboard unchanged.
 
 ## Development
 
@@ -98,4 +113,4 @@ make format-check # verify clang-format 21.1.8 formatting
 make bench        # end-to-end get/set latency on an isolated pasteboard
 ```
 
-See [docs/design.md](docs/design.md) for architecture details and [AGENTS.md](AGENTS.md) for development rules.
+See [the design](docs/design.md), [development rules](AGENTS.md) and [release workflow](packaging/README.md).
