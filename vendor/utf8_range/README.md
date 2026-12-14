@@ -1,0 +1,1 @@
+These files are an unmodified subset of [Protocol Buffers utf8_range](https://github.com/protocolbuffers/protobuf/tree/ccceb80b3f4f8b23bc8e8475eca3fc90ab7d6c80/third_party/utf8_range), distributed under the included MIT license. Only the UTF-8 validation function is used. No protobuf runtime is linked.

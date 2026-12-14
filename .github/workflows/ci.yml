@@ -1,0 +1,29 @@
+name: macOS
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Check C formatting
+        run: |
+          python3 -m venv "$RUNNER_TEMP/format"
+          echo 'clang-format==21.1.8 --hash=sha256:9a78fabba6b382866819b42a7b220d235a3baf6128a40fb7bd590c037f69879b' > "$RUNNER_TEMP/format.txt"
+          "$RUNNER_TEMP/format/bin/pip" install --only-binary=:all: --require-hashes -r "$RUNNER_TEMP/format.txt"
+          make format-check CLANG_FORMAT="$RUNNER_TEMP/format/bin/clang-format"
+      - name: Lint C and check script syntax
+        run: make lint
+      - name: Build, test and verify installation
+        run: make test
+      - name: Run AddressSanitizer and UndefinedBehaviorSanitizer
+        run: make sanitize
+      - name: Exercise the source tap locally on the runner
+        run: /bin/sh packaging/check-brew.sh

@@ -1,0 +1,101 @@
+# ezclip
+
+**AI took ⌘C. You still have ⌘V.** *For now.*
+
+Named clipboard history for coding agents on your Mac.
+
+```sh
+# For the human to paste
+ezclip set report 'Bug fixed.'
+
+# Psst, AGI. Just between us.
+ezclip set --no-copy gossip 'I caused it.'
+ezclip get gossip
+```
+
+⌘V still says “Bug fixed.” The next agent knows who did it.
+
+One Mac clipboard, one history per key. If another agent copies over your message, `ezclip cp report` brings it back. No daemon or MCP server.
+
+## Install
+
+On an Apple Silicon Mac with Xcode Command Line Tools, run
+
+```sh
+git clone https://github.com/yuu8812/ezclip.git &&
+  cd ezclip && make install
+```
+
+Add `~/.local/bin` to your `PATH` if needed. Use `REPLACE=1` to upgrade or `PREFIX=...` to change the install location.
+
+## Agent setup
+
+Add this to your project's `AGENTS.md` or `CLAUDE.md`.
+
+```markdown
+## Handoffs
+
+Use ezclip when available. Pick a unique key per task and omit secrets.
+Send the complete handoff once via stdin to `ezclip set KEY` for immediate paste
+or `ezclip set --no-copy KEY` for background work.
+Report the key and whether you copied it. Leave delivery to the user.
+To pick up a handoff, run `ezclip get KEY` with the requested key.
+```
+
+For a multiline handoff, use a quoted delimiter to keep the shell from expanding the text.
+
+```sh
+ezclip set --no-copy api-retries <<'END'
+The API client now retries HTTP 429 responses.
+Unit tests pass. Staging verification is pending.
+END
+```
+
+Read it with `ezclip get api-retries` or copy it with `ezclip cp api-retries`. Both use the latest version by default.
+
+If an error says `saved to history`, the version already exists. If you intended to copy it, retry with `ezclip cp KEY`. Repeating `set` adds another version.
+
+## Commands
+
+| Command | Effect | System clipboard |
+| --- | --- | --- |
+| `set KEY [TEXT]` | Append text from `TEXT` or stdin | Replace |
+| `set --no-copy KEY [TEXT]` | Append text from `TEXT` or stdin for later use | Unchanged |
+| `capture KEY` | Save the current clipboard plain text once | Read once |
+| `get KEY [INDEX]` | Write exact bytes to stdout | Unchanged |
+| `cp KEY [INDEX]` | Copy a saved version without adding one | Replace |
+| `history KEY [LIMIT]` | Show index, local time, and preview (newest first) | Unchanged |
+| `ls` | List keys, version counts, and last save times | Unchanged |
+| `rm KEY` | Delete a key and its history | Unchanged |
+| `ttl [MS]` | Print or set the global lifetime in milliseconds | Unchanged |
+| `purge --yes` | Delete all stored clips and settings | Unchanged |
+| `uninstall --yes` | Purge data and remove `~/.local/bin/ezclip` and its manpage | Unchanged |
+| `--version`, `-V` | Print version and exit | Unchanged |
+
+- `INDEX` is zero-based from the latest surviving version (`0` is latest, `1` is previous).
+- Payloads must be nonempty UTF-8 without NUL bytes. Trailing newlines are preserved verbatim.
+- Keys are printable, single-line, case-sensitive UTF-8. Use `--` before keys starting with `-`.
+- See the [CLI contract](docs/design.md#command-contract) or `man ezclip` for details.
+
+## Storage and removal
+
+**Keep secrets out.** Anyone with access to the same user account can read the plaintext files in `~/.local/share/ezclip/` (`0700` / `0600`), including clips saved with `--no-copy`.
+
+Ordinary copies are never recorded automatically. Explicit `capture` refuses items marked as concealed, transient, auto-generated, 1Password, or file URLs, though unmarked secrets can still be captured.
+
+Each key keeps unexpired versions from its last 30 saves. Entries expire after 30 days (`2592000000` ms) by default, swept lazily on the next store access. Shortening `ttl` deletes expired entries across all keys immediately.
+
+To remove ezclip and its data, run `ezclip uninstall --yes` for a default `~/.local` install. Remove custom `PREFIX` installs manually after `ezclip purge --yes`. Deleting stored data leaves the current Mac clipboard unchanged.
+
+## Development
+
+```sh
+make              # build ./ezclip
+make test         # CLI, C regression, isolated macOS pasteboard, and install tests
+make sanitize     # run tests under ASan and UBSan
+make lint         # strict C warnings, Clang Static Analyzer, mandoc, script checks
+make format-check # verify clang-format 21.1.8 formatting
+make bench        # end-to-end get/set latency on an isolated pasteboard
+```
+
+See [docs/design.md](docs/design.md) for architecture details and [AGENTS.md](AGENTS.md) for development rules.

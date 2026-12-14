@@ -1,0 +1,285 @@
+/* Hallmark · shape: Single-screen monochrome sheet · genre: modern-minimal · theme: custom monochrome with syntax-tinted terminal blocks · job: try
+ * hero: Ledge · nav: masthead · footer: colophon block · imagery: none · signature: brew install terminal well with Copy/Copied state
+ * axes: light/mono/achromatic · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · kept page chrome strictly monochrome while giving terminal command blocks readable syntax tokens */
+@import url("./tokens.css");
+@import url("./base.css");
+
+body {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    font-stretch: var(--stretch-body);
+    font-variant-numeric: tabular-nums;
+}
+
+h1,
+h2,
+h3 {
+    font-weight: var(--display-weight);
+    font-stretch: var(--stretch-display);
+    letter-spacing: var(--tracking-display);
+    line-height: 1.12;
+}
+
+.masthead {
+    border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+
+.masthead-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    padding-block: var(--space-md);
+}
+
+.wordmark {
+    display: inline-block;
+    padding: var(--space-2xs) var(--space-sm);
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+    font-weight: 700;
+    font-stretch: var(--stretch-display);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.wordmark:hover {
+    background: var(--color-ink-2);
+    transition: background-color var(--dur-micro) steps(1);
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: var(--space-lg);
+}
+
+.nav-links a {
+    font-size: var(--text-sm);
+    color: var(--color-ink-2);
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-underline-offset: 0.2em;
+    white-space: nowrap;
+}
+
+.nav-links a:hover {
+    color: var(--color-ink);
+    text-decoration-style: solid;
+    transition: color var(--dur-micro) steps(1);
+}
+
+.main {
+    flex: 1 0 auto;
+    display: flex;
+    align-items: center;
+    padding-block: var(--space-2xl);
+}
+
+.sheet {
+    max-width: 44rem;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+}
+
+.title {
+    font-size: clamp(1.375rem, 6vw, 3rem);
+    max-width: none;
+    text-wrap: wrap;
+}
+
+.title small {
+    display: block;
+    margin-top: var(--space-xs);
+    font-size: max(0.875rem, 0.5em);
+    color: var(--color-muted);
+}
+
+.summary {
+    font-size: var(--text-md);
+    line-height: 1.65;
+    color: var(--color-ink-2);
+    max-width: 56ch;
+}
+
+.install-block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    margin-top: var(--space-xs);
+}
+
+.install-label {
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+}
+
+.install-well {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    background: var(--color-ink);
+    border: var(--rule-hair) solid var(--color-ink);
+    padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-md);
+}
+
+.install-code {
+    display: block;
+    min-width: 0;
+    font-size: var(--text-md);
+    color: var(--color-paper);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    padding-block: var(--space-xs);
+}
+
+.prompt {
+    color: var(--color-syn-muted);
+    user-select: none;
+}
+
+.syn-cmd {
+    color: var(--color-syn-cmd);
+}
+
+.syn-sub {
+    color: var(--color-paper);
+}
+
+.syn-arg {
+    color: var(--color-syn-arg);
+}
+
+.syn-str {
+    display: inline-block;
+    color: var(--color-syn-str);
+}
+
+.syn-comment {
+    color: var(--color-syn-muted);
+}
+
+.copy-btn {
+    flex: 0 0 auto;
+    min-height: 44px;
+    min-width: 6.5rem;
+    padding: var(--space-xs) var(--space-md);
+    border: var(--rule-hair) solid var(--color-muted);
+    border-radius: var(--radius-card);
+    background: var(--color-ink-2);
+    color: var(--color-paper);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color var(--dur-micro) steps(1), color var(--dur-micro) steps(1),
+        border-color var(--dur-micro) steps(1);
+}
+
+.copy-btn:hover {
+    border-color: var(--color-paper);
+    background: var(--color-ink);
+}
+
+.copy-btn:active {
+    background: var(--color-muted);
+}
+
+.copy-btn:focus-visible {
+    outline: 2px solid var(--color-paper);
+    outline-offset: 2px;
+}
+
+.copy-btn[data-state="copied"] {
+    background: var(--color-paper);
+    border-color: var(--color-paper);
+    color: var(--color-ink);
+}
+
+.copy-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.usage {
+    margin: var(--space-xs) 0 0;
+    padding: var(--space-md);
+    background: var(--color-ink);
+    border: var(--rule-hair) solid var(--color-ink);
+    font-size: var(--text-sm);
+    line-height: 1.7;
+    color: var(--color-paper);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.note {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-md);
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+}
+
+.colophon {
+    border-top: var(--rule-hair) solid var(--color-rule);
+}
+
+.colophon-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    padding-block: var(--space-md);
+    font-size: var(--text-xs);
+    color: var(--color-muted);
+}
+
+.colophon-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-md);
+}
+
+.colophon a {
+    color: var(--color-ink-2);
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-underline-offset: 0.2em;
+    white-space: nowrap;
+}
+
+.colophon a:hover {
+    color: var(--color-ink);
+    text-decoration-style: solid;
+    transition: color var(--dur-micro) steps(1);
+}
+
+@media (max-width: 40rem) {
+    .main {
+        padding-block: var(--space-xl);
+    }
+
+    .install-well {
+        flex-direction: column;
+        padding: var(--space-sm);
+    }
+
+    .install-code,
+    .usage {
+        font-size: var(--text-xs);
+    }
+
+    .usage {
+        padding: var(--space-sm);
+    }
+
+    .copy-btn {
+        width: 100%;
+    }
+}

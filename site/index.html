@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ezclip — AI took ⌘C. You still have ⌘V.</title>
+  <meta name="description" content="AI took ⌘C. You still have ⌘V. For now. Named clipboard history for coding agents on your Mac.">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM documentation">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@75..112.5,400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./site.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="container masthead-inner">
+      <a class="wordmark" href="/">ezclip</a>
+      <nav class="nav-links" aria-label="Links">
+        <a href="https://github.com/yuu8812/ezclip">GitHub</a>
+        <a href="/llms.txt">llms.txt</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container">
+      <section class="sheet" aria-labelledby="ezclip-heading">
+        <h1 class="title" id="ezclip-heading">AI took ⌘C.<br>You still have ⌘V. <small>For now.</small></h1>
+        <p class="summary">Named clipboard history for coding agents on your Mac.</p>
+
+        <div class="install-block">
+          <span class="install-label" id="install-label">Build from source · Apple Silicon Mac</span>
+          <div class="install-well">
+            <code class="install-code" id="install-cmd" aria-labelledby="install-label"><span class="prompt" aria-hidden="true">$ </span><span class="syn-cmd">git</span> clone <span class="syn-arg">https://github.com/yuu8812/ezclip.git</span> &amp;&amp;
+  <span class="syn-cmd">cd</span> ezclip &amp;&amp; <span class="syn-cmd">make</span> install</code>
+            <button type="button" class="copy-btn" id="copy-btn" data-copy="git clone https://github.com/yuu8812/ezclip.git &amp;&amp; cd ezclip &amp;&amp; make install" aria-live="polite">Copy</button>
+          </div>
+          <span class="install-label">Add <code>~/.local/bin</code> to your PATH if needed.</span>
+        </div>
+
+        <pre class="usage" aria-label="Two agents sharing a Mac"><span class="syn-comment"># For the human to paste</span>
+<span class="syn-cmd">ezclip</span> set <span class="syn-arg">report</span> <span class="syn-str">'Bug fixed.'</span>
+
+<span class="syn-comment"># Psst, AGI. Just between us.</span>
+<span class="syn-cmd">ezclip</span> set --no-copy <span class="syn-arg">gossip</span> <span class="syn-str">'I caused it.'</span>
+<span class="syn-cmd">ezclip</span> get <span class="syn-arg">gossip</span></pre>
+
+        <p class="note">⌘V still says “Bug fixed.” <a href="https://github.com/yuu8812/ezclip#agent-setup">Agent setup →</a></p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="colophon">
+    <div class="container colophon-inner">
+      <div class="colophon-meta">
+        <span>C17</span>
+        <span>No daemon or MCP</span>
+        <span>Apple Silicon macOS</span>
+        <span>MIT</span>
+      </div>
+      <div class="colophon-meta">
+        <a href="https://github.com/yuu8812/ezclip">yuu8812/ezclip</a>
+        <a href="/llms.txt">llms.txt</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const btn = document.getElementById("copy-btn");
+      if (!btn) return;
+      let timer = 0;
+
+      const markCopied = () => {
+        btn.textContent = "Copied";
+        btn.dataset.state = "copied";
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          btn.textContent = "Copy";
+          delete btn.dataset.state;
+        }, 1600);
+      };
+
+      const fallbackCopy = (text) => {
+        const area = document.createElement("textarea");
+        area.value = text;
+        area.setAttribute("readonly", "");
+        area.style.position = "fixed";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.select();
+        const ok = document.execCommand("copy");
+        area.remove();
+        return ok;
+      };
+
+      btn.addEventListener("click", async () => {
+        const text = btn.dataset.copy || "";
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+            markCopied();
+            return;
+          }
+        } catch (_) {
+          /* Fall through to execCommand fallback. */
+        }
+        if (fallbackCopy(text)) {
+          markCopied();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+/ezclip
+/ezclip.new
+*.dSYM/
+.DS_Store
+/dist/
+
+/.cloudflare/

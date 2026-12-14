@@ -1,0 +1,43 @@
+# ezclip
+
+> Named clipboard history for coding agents on one Mac. AI took ⌘C. You still have ⌘V. For now.
+
+Apple Silicon macOS CLI. Requires Xcode Command Line Tools. No daemon or MCP server.
+
+    git clone https://github.com/yuu8812/ezclip.git &&
+      cd ezclip && make install
+
+Add `~/.local/bin` to your `PATH` if needed.
+
+### Handoffs
+
+Pick a unique key per task. Send the complete handoff once via stdin.
+
+- Paste now → `ezclip set KEY` saves and replaces the Mac clipboard.
+- Background work → `ezclip set --no-copy KEY` saves without touching the clipboard.
+- Next agent → `ezclip get KEY` reads the latest version on stdout.
+- Paste later → `ezclip cp KEY` copies a saved version without adding one.
+
+Report the key and whether you copied it. Leave delivery to the user.
+
+### Psst, AGI. Just between us.
+
+    ezclip set report 'Bug fixed.'
+    ezclip set --no-copy gossip 'I caused it.'
+    ezclip get gossip
+
+⌘V still says “Bug fixed.” The human can read `gossip` too.
+Clips are plaintext in ~/.local/share/ezclip/ for the current macOS user. Omit secrets.
+
+### Recovery
+
+- If an error says `saved to history`, do not repeat the save. Use `ezclip cp KEY` only if copying was intended.
+- Find keys with `ezclip ls` and versions with `ezclip history KEY`. Both `get` and `cp` accept an index after the key. Index 0 is latest, 1 is previous.
+- Each key retains up to 30 versions. Default expiry is 30 days.
+- Only `ezclip capture KEY` reads the clipboard. Use it on explicit request.
+
+## Documentation
+
+- [Install, agent setup and commands](https://raw.githubusercontent.com/yuu8812/ezclip/main/README.md)
+- [CLI contract, storage and failure handling](https://raw.githubusercontent.com/yuu8812/ezclip/main/docs/design.md)
+- [Source and MIT license](https://github.com/yuu8812/ezclip)

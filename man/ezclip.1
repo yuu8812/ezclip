@@ -1,0 +1,172 @@
+.Dd December 14, 2026
+.Dt EZCLIP 1
+.Os
+.Sh NAME
+.Nm ezclip
+.Nd persistent, named UTF-8 clips for the macOS clipboard
+.Sh SYNOPSIS
+.Nm
+.Cm set
+.Op Fl -no-copy
+.Op Fl -
+.Ar key
+.Op Ar text
+.Nm
+.Cm capture
+.Op Fl -
+.Ar key
+.Nm
+.Cm get
+.Op Fl -
+.Ar key
+.Op Ar index
+.Nm
+.Cm cp
+.Op Fl -
+.Ar key
+.Op Ar index
+.Nm
+.Cm history
+.Op Fl -
+.Ar key
+.Op Ar limit
+.Nm
+.Cm ls
+.Nm
+.Cm rm
+.Op Fl -
+.Ar key
+.Nm
+.Cm ttl
+.Op Ar ms
+.Nm
+.Cm purge
+.Fl -yes
+.Nm
+.Cm uninstall
+.Fl -yes
+.Nm
+.Fl h | Fl -help
+.Nm
+.Fl V | Fl -version
+.Sh DESCRIPTION
+.Nm
+stores named, versioned UTF-8 clips on disk while synchronizing writes with the
+macOS general pasteboard.
+Each
+.Ar key
+retains up to 30 unexpired versions.
+Writes commit to the local store before modifying the system clipboard so
+concurrent sessions keep independent histories even when sharing the clipboard.
+.Pp
+Keys must be printable, single-line UTF-8 strings containing at least one
+non-whitespace character, matched byte-for-byte.
+Payloads must be nonempty UTF-8 without NUL bytes; trailing newlines are
+preserved verbatim.
+Use
+.Fl -
+before keys starting with
+.Ql - .
+.Pp
+Version indices are zero-based offsets from the newest surviving version
+.Pq 0 is latest, 1 is previous .
+.Sh COMMANDS
+.Bl -tag -width Ds
+.It Cm set Oo Fl -no-copy Oc Ar key Op Ar text
+Append a new version from
+.Ar text
+or standard input, then copy it to the macOS clipboard.
+Use
+.Fl -no-copy
+before the key to save without reading or changing the clipboard.
+The saved version is available immediately through
+.Cm get
+and
+.Cm cp .
+If saving succeeds but clipboard publication fails, retry with
+.Cm cp
+to avoid creating a duplicate version.
+.It Cm capture Ar key
+Save the current macOS clipboard text once without modifying it.
+Refuses empty, NUL-containing, oversized, non-UTF-8, multi-item, file-URL, or
+concealed/transient/auto-generated/1Password clipboard items.
+.It Cm get Ar key Op Ar index
+Write the exact stored bytes to standard output without changing the clipboard.
+.It Cm cp Ar key Op Ar index
+Copy a stored version to the macOS clipboard without appending a new version.
+.It Cm history Ar key Op Ar limit
+List up to
+.Ar limit
+versions (default: all surviving) newest first as tab-separated index, local
+timestamp, and single-quoted preview of up to 72 Unicode scalars.
+.It Cm ls
+List keys newest first as tab-separated key, surviving version count, and last
+save timestamp.
+.It Cm rm Ar key
+Delete
+.Ar key
+and all of its archived versions without changing the clipboard.
+.It Cm ttl Op Ar ms
+Print or update the global entry lifetime in milliseconds
+.Pq default: 2592000000, 30 days .
+Shortening the lifetime immediately removes expired versions across all keys.
+.It Cm purge Fl -yes
+Delete all stored clips and settings under the store directory.
+.It Cm uninstall Fl -yes
+Purge stored data and remove the user-installed binary and manual page under
+.Pa ~/.local .
+.El
+.Sh ENVIRONMENT
+.Bl -tag -width HOME
+.It Ev HOME
+Absolute path to the user's home directory, under which the store lives.
+.El
+.Sh FILES
+.Bl -tag -width Ds
+.It Pa ~/.local/share/ezclip/
+Private store directory
+.Pq mode 0700 .
+Clips are stored as plaintext files
+.Pq mode 0600
+named by the SHA-256 hex digest of their key, with older versions under
+.Pa history/ .
+.El
+.Sh EXIT STATUS
+.Bl -tag -width Ds
+.It 0
+Success.
+.It 1
+Operational failure (I/O error, missing key or version, pasteboard failure).
+.It 2
+Invalid arguments, unknown option, or invalid input (empty, NUL bytes,
+oversized, or non-UTF-8).
+.El
+.Sh EXAMPLES
+Save a handoff from standard input and copy it for Command-V:
+.Bd -literal -offset indent
+ezclip set api-retries <<'EOF'
+The API client now retries HTTP 429 responses.
+EOF
+.Ed
+.Pp
+Save a background review while keeping the API handoff ready to paste.
+Read the review directly or copy it later:
+.Bd -literal -offset indent
+ezclip set --no-copy ui 'Tabs fixed'
+ezclip get ui
+ezclip cp ui
+.Ed
+.Pp
+Restore the API handoff to the clipboard:
+.Bd -literal -offset indent
+ezclip cp api-retries
+.Ed
+.Sh SEE ALSO
+.Xr pbcopy 1 ,
+.Xr pbpaste 1
+.Sh CAVEATS
+Stored clips are unencrypted plaintext on disk; do not store secrets.
+Expiration uses wall-clock time
+.Pq Dv CLOCK_REALTIME
+and runs lazily on store access.
+Deleting stored data leaves the current macOS clipboard unchanged.
