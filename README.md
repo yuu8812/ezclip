@@ -2,7 +2,8 @@
 
 **AI took ⌘C. You still have ⌘V.** *For now.*
 
-Named clipboard history for coding agents on your Mac.
+Named clipboard history for coding agents on your Mac.<br>
+**[~70 KB](docs/design.md#benchmarks). No background process.**
 
 ```sh
 # For the human to paste
@@ -15,7 +16,9 @@ ezclip get gossip
 
 ⌘V still says “Bug fixed.” The next agent knows who did it.
 
-One Mac clipboard, one history per key. If another agent copies over your message, `ezclip cp report` brings it back. No daemon or MCP server.
+One Mac clipboard, one history per key. If another agent copies over your message, `ezclip cp report` brings it back.
+
+ezclip is a native C17 executable. It runs once per command and exits. Only `ezclip capture KEY` reads the clipboard.
 
 ## Install
 

@@ -105,6 +105,10 @@ h3 {
     max-width: 56ch;
 }
 
+.summary strong {
+    font-size: clamp(var(--text-sm), 4.5vw, var(--text-md));
+}
+
 .install-block {
     display: flex;
     flex-direction: column;

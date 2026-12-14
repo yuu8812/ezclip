@@ -61,12 +61,24 @@ To avoid scanning on every command, `writer.lock` stores an extended attribute (
 
 ## Benchmarks
 
+The ~70 KB figure is the size of the ezclip 0.1.0 executable. On an Apple M4 running macOS 27.0, the Homebrew build (`-Oz -flto -mcpu=apple-m1`) measured 71,064 bytes and the local build (`-Oz -flto -mcpu=native`) measured 71,128 bytes. Size varies by toolchain and build flags.
+
 `make bench` measures end-to-end latency from zsh by launching a fresh process per invocation (10 warmup runs followed by 100 timed runs, reporting median and p95 alongside binary size, CPU, and macOS version):
 
 - `get`: reads a 4 KiB clip from a key at the 30-version cap.
 - `set`: reads 4 KiB from a file, rotates a key at the 30-version cap, and publishes to an isolated named pasteboard.
 
 Using a named pasteboard keeps measurements isolated from the user's clipboard and from other apps reacting to general clipboard changes.
+
+Sample output from the local build
+
+```text
+Apple M4  macOS 27.0  71128 bytes
+clang  -Oz -flto -mcpu=native
+4 KiB / 100 runs / fresh process / warm cache
+get   median   1.94 ms   p95   2.30 ms
+set   median   6.03 ms   p95   6.71 ms
+```
 
 ## Source layout
 

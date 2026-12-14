@@ -2,11 +2,11 @@
 
 > Named clipboard history for coding agents on one Mac. AI took ⌘C. You still have ⌘V. For now.
 
-Apple Silicon macOS CLI. Requires Xcode Command Line Tools. No daemon or MCP server.
+Native C17 CLI for Apple Silicon Macs (~70 KB executable). ezclip exits after each command, leaving no background process.
 
     brew install yuu8812/tap/ezclip
 
-Homebrew builds from source. Update with `brew update && brew upgrade yuu8812/tap/ezclip`. Removing the formula with `brew uninstall yuu8812/tap/ezclip` keeps clips and settings.
+Homebrew builds from source with Xcode Command Line Tools. Update with `brew update && brew upgrade yuu8812/tap/ezclip`. Removing the formula with `brew uninstall yuu8812/tap/ezclip` keeps clips and settings.
 
 ### Handoffs
 
