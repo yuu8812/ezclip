@@ -2,23 +2,21 @@
 
 **AI took ⌘C. You still have ⌘V.** *For now.*
 
-Named clipboard history for coding agents on your Mac.<br>
-**[~70 KB](docs/design.md#benchmarks). No background process.**
+Two coding agents, one Mac clipboard. Save both handoffs. Choose which one to paste.
 
 ```sh
-# For the human to paste
-ezclip set report 'Bug fixed.'
+# Agent A prepares a handoff
+ezclip set api 'Retries fixed. Test HTTP 429 next.'
 
-# Psst, AGI. Just between us.
-ezclip set --no-copy gossip 'I caused it.'
-ezclip get gossip
+# Agent B finishes in the background
+ezclip set --no-copy ui 'Tabs fixed. Check Safari.'
 ```
 
-⌘V still says “Bug fixed.” The next agent knows who did it.
+**Open a fresh session and press ⌘V.** You get “Retries fixed. Test HTTP 429 next.”
 
-One Mac clipboard, one history per key. If another agent copies over your message, `ezclip cp report` brings it back.
+Copied something else? `ezclip cp api` brings the handoff back. When you return to the UI, ask the next agent to run `ezclip get ui`.
 
-ezclip is a native C17 executable. It runs once per command and exits. Only `ezclip capture KEY` reads the clipboard.
+One history per key. [~70 KB](docs/design.md#benchmarks), native C17, no background process. Only `ezclip capture KEY` reads the clipboard.
 
 ## Install
 
@@ -51,9 +49,10 @@ Add this to your project's `AGENTS.md` or `CLAUDE.md`.
 ```markdown
 ## Handoffs
 
-Use ezclip when available. Pick a unique key per task and omit secrets.
-Send the complete handoff once via stdin to `ezclip set KEY` for immediate paste
-or `ezclip set --no-copy KEY` for background work.
+When asked for a handoff, use ezclip if available. Pick a unique key per task.
+Include progress, checks run and the next step. Omit secrets.
+Send it once via stdin to `ezclip set KEY` for immediate paste.
+For background work, use `ezclip set --no-copy KEY`.
 Report the key and whether you copied it. Leave delivery to the user.
 To pick up a handoff, run `ezclip get KEY` with the requested key.
 ```
@@ -82,7 +81,7 @@ If an error says `saved to history`, the version already exists. If you intended
 | `cp KEY [INDEX]` | Copy a saved version without adding one | Replace |
 | `history KEY [LIMIT]` | Show index, local time, and preview (newest first) | Unchanged |
 | `ls` | List keys, version counts, and last save times | Unchanged |
-| `rm KEY` | Delete a key and its history | Unchanged |
+| `rm KEY` | Delete all versions, including archives left after a failed deletion | Unchanged |
 | `ttl [MS]` | Print or set the global lifetime in milliseconds | Unchanged |
 | `purge --yes` | Delete all stored clips and settings | Unchanged |
 | `uninstall --yes` | Purge data and remove `~/.local/bin/ezclip` and its manpage | Unchanged |
@@ -100,6 +99,8 @@ If an error says `saved to history`, the version already exists. If you intended
 Ordinary copies are never recorded automatically. Explicit `capture` refuses items marked as concealed, transient, auto-generated, 1Password, or file URLs, though unmarked secrets can still be captured.
 
 Each key keeps unexpired versions from its last 30 saves. Entries expire after 30 days (`2592000000` ms) by default, swept lazily on the next store access. Shortening `ttl` deletes expired entries across all keys immediately.
+
+If archive cleanup failed during `rm KEY`, fix the cause and retry the same command before reusing the key. This works even if a failed deletion in v0.1.0 left the key out of `ezclip ls`.
 
 To remove the Homebrew installation, run `brew uninstall yuu8812/tap/ezclip`. Your clips and settings stay on disk. To delete them too, run `ezclip purge --yes` **before** uninstalling. All installations under the same user share that data.
 

@@ -465,10 +465,10 @@ static void push_name(
 }
 
 /* Gather names before unlinking so mutations cannot disturb readdir's cursor. */
-static void sweep(int history, const char *name, long long cutoff, long long *oldest_ms) {
+static size_t sweep(int history, const char *name, long long cutoff, long long *oldest_ms) {
     DIR *dir = opendir(history ? "history" : ".");
     if (!dir && history && errno == ENOENT) {
-        return;
+        return 0;
     }
     if (!dir) {
         err(1, "open clips");
@@ -522,6 +522,7 @@ static void sweep(int history, const char *name, long long cutoff, long long *ol
     }
     free(paths);
     closedir(dir);
+    return count;
 }
 
 static long long read_ttl(void) {
@@ -1057,13 +1058,26 @@ void store_list(void) {
 void store_remove(const char *key) {
     char name[NAME_SIZE];
     key_name(key, name);
-    /* Verify and remove the head first so a missing key never mutates history/. */
-    if (unlink(name)) {
+    struct stat st;
+    int has_head = lstat(name, &st) == 0;
+    if (!has_head && errno != ENOENT) {
         err(1, "remove key '%s'", key);
     }
-    sweep(1, name, 0, NULL);
+    if (has_head && !S_ISREG(st.st_mode)) {
+        errx(1, "expected a regular clip file");
+    }
+
+    /* Keep the head visible until archive cleanup succeeds. Older versions
+     * could leave only archives behind, so allow an explicit retry on those. */
+    size_t archives = sweep(1, name, 0, NULL);
+    if (!has_head && !archives) {
+        errx(1, "no clips saved for '%s'", key);
+    }
     if (sync_dir_path("history", 1)) {
         err(1, "sync history");
+    }
+    if (has_head && unlink(name)) {
+        err(1, "remove key '%s'", key);
     }
     sync_dir(".");
 }

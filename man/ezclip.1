@@ -106,6 +106,10 @@ save timestamp.
 Delete
 .Ar key
 and all of its archived versions without changing the clipboard.
+If archive cleanup fails, fix the cause and retry
+.Cm rm
+with the same key.
+This also removes archives left without a current version by an earlier deletion.
 .It Cm ttl Op Ar ms
 Print or update the global entry lifetime in milliseconds
 .Pq default: 2592000000, 30 days .

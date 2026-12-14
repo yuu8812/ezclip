@@ -8,6 +8,7 @@ ezclip maps each key to a bounded, versioned history on disk. By default, `set` 
 - `set [--no-copy] [--] KEY [TEXT]` reads TEXT or stdin. With `--no-copy`, it never reads or writes the pasteboard. The new version becomes index 0 even if the clipboard still contains an older version. Use `set -- --no-copy TEXT` for the literal key `--no-copy`.
 - Version indices are zero-based offsets from the newest surviving version at the time the command runs.
 - `get` writes the stored bytes to stdout verbatim with no added delimiter.
+- `rm KEY` removes all versions of the key, including archives left without a head. If neither exists it exits with status 1.
 - `ls` prints tab-separated `key`, `count`, and local timestamp (`YYYY-MM-DD HH:MM:SS`), newest first. `history` prints tab-separated `index`, local timestamp, and a single-quoted preview of up to 72 Unicode scalars with control characters escaped.
 - Exit status `0` indicates success, `1` indicates an operational failure, and `2` indicates invalid arguments or invalid input text. Missing keys or versions fail for `get` and `cp`, while `ls` and `history` succeed with empty output. Running `ezclip` with no arguments prints usage; `--version` (`-V`) prints the build version.
 - Keys must be printable, single-line UTF-8 with at least one non-whitespace character, compared byte-for-byte (case and Unicode normalization are preserved). Pass `--` before a key that starts with `-`.
@@ -20,6 +21,7 @@ set     read input -> validate -> lock -> stage -> archive -> rename -> sync -> 
 get     lock -> resolve version -> read bytes -> unlock -> write stdout
 history lock -> open requested versions -> unlock -> write previews to stdout
 ls      lock -> collect keys and counts -> unlock -> sort -> write stdout
+rm      lock -> remove matching archives -> sync history -> unlink head if present -> sync store
 ```
 
 A single exclusive advisory lock (`O_EXLOCK`) serializes mutations and pasteboard publication. Only plain `set` and `cp` publish to the clipboard. Input is read and validated before acquiring the lock. Read-only commands finish reading or opening descriptors under the lock and release it before writing to stdout, preventing a stalled downstream pipe from blocking other commands.
@@ -29,6 +31,8 @@ A single exclusive advisory lock (`O_EXLOCK`) serializes mutations and pasteboar
 | Before `rename` | Previous head remains intact; pasteboard is untouched. |
 | After `rename`, during `fsync` or pruning | New version is visible on disk; error reports that the clip was saved and leaves the pasteboard untouched. |
 | During pasteboard publication | Saved version remains on disk; retry with `ezclip cp` without creating another version. |
+
+`rm` is not atomic across versions. If archive cleanup fails, some older versions may be gone, but an existing head remains visible for retry. If the final store directory sync fails, the files have already been removed. Directory and file syncs use `fsync`, which does not guarantee survival of a power loss.
 
 `set` commits the store update before touching the pasteboard. On `capture`, ezclip inspects pasteboard flavor markers before reading any payload data, rejects concealed/transient/1Password/file-URL items, and fails if the pasteboard changes while reading.
 

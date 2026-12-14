@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ezclip — AI took ⌘C. You still have ⌘V.</title>
-  <meta name="description" content="AI took ⌘C. You still have ⌘V. For now. Named clipboard history for coding agents on your Mac. ~70 KB. No background process.">
+  <meta name="description" content="Two coding agents, one Mac clipboard. Save both handoffs. Choose which one to paste. Named history, no background process.">
   <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM documentation">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,9 +26,8 @@
     <div class="container">
       <section class="sheet" aria-labelledby="ezclip-heading">
         <h1 class="title" id="ezclip-heading">AI took ⌘C.<br>You still have ⌘V. <small>For now.</small></h1>
-        <p class="summary">Named clipboard history for coding agents on your Mac.<br>
-          <strong>~70 KB. No background process.</strong>
-        </p>
+        <p class="summary"><strong>Two coding agents, one Mac clipboard.</strong><br>
+          Save both handoffs. Choose which one to paste.</p>
 
         <div class="install-block">
           <span class="install-label" id="install-label">Homebrew · Apple Silicon Mac</span>
@@ -38,14 +37,16 @@
           </div>
         </div>
 
-        <pre class="usage" aria-label="Two agents sharing a Mac"><span class="syn-comment"># For the human to paste</span>
-<span class="syn-cmd">ezclip</span> set <span class="syn-arg">report</span> <span class="syn-str">'Bug fixed.'</span>
+        <pre class="usage" aria-label="Two agents sharing a Mac"><span class="syn-comment"># Agent A prepares a handoff</span>
+<span class="syn-cmd">ezclip</span> set <span class="syn-arg">api</span> <span class="syn-str">'Retries fixed. Test HTTP 429 next.'</span>
 
-<span class="syn-comment"># Psst, AGI. Just between us.</span>
-<span class="syn-cmd">ezclip</span> set --no-copy <span class="syn-arg">gossip</span> <span class="syn-str">'I caused it.'</span>
-<span class="syn-cmd">ezclip</span> get <span class="syn-arg">gossip</span></pre>
+<span class="syn-comment"># Agent B finishes in the background</span>
+<span class="syn-cmd">ezclip</span> set --no-copy <span class="syn-arg">ui</span> <span class="syn-str">'Tabs fixed. Check Safari.'</span>
 
-        <p class="note">⌘V still says “Bug fixed.” <a href="https://github.com/yuu8812/ezclip#agent-setup">Agent setup →</a></p>
+<span class="syn-comment"># A fresh session picks up the UI work</span>
+<span class="syn-cmd">ezclip</span> get <span class="syn-arg">ui</span></pre>
+
+        <p class="note">⌘V still pastes the API handoff. <a href="https://github.com/yuu8812/ezclip#agent-setup">Agent setup →</a></p>
       </section>
     </div>
   </main>
@@ -54,7 +55,8 @@
     <div class="container colophon-inner">
       <div class="colophon-meta">
         <span>C17</span>
-        <span>Apple Silicon macOS</span>
+        <span>~70 KB</span>
+        <span>No background process</span>
         <span>MIT</span>
       </div>
       <div class="colophon-meta">

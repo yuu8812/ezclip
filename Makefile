@@ -1,6 +1,6 @@
 CC = clang
 STRIP ?= strip -x
-VERSION ?= 0.1.0
+VERSION ?= 0.1.1
 CPPFLAGS = -I. -Isrc -DEZCLIP_VERSION='"$(VERSION)"'
 WARN = -std=c17 -D_DARWIN_C_SOURCE -Wall -Wextra -Wconversion -Wshadow -Wformat=2 -Werror
 CFLAGS = -Oz -flto -mcpu=native

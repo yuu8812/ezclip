@@ -18,7 +18,7 @@
 #include <wctype.h>
 
 #ifndef EZCLIP_VERSION
-#define EZCLIP_VERSION "0.1.0"
+#define EZCLIP_VERSION "0.1.1"
 #endif
 
 static const char USAGE[] =
@@ -31,6 +31,7 @@ static const char USAGE[] =
     "ezclip history [--] KEY [LIMIT]  Show up to LIMIT previews, newest first (default: all)\n"
     "ezclip ls                        List keys, counts and last update times\n"
     "ezclip rm [--] KEY               Delete this key and its entire history\n"
+    "                                 Also removes archives left by a failed deletion\n"
     "ezclip ttl [MS]                  Show/set global lifetime in ms (default 2592000000)\n"
     "                                 Shortening it immediately deletes expired versions.\n"
     "ezclip purge --yes               Delete stored data and settings only\n"

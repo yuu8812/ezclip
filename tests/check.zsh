@@ -251,6 +251,26 @@ reject1 rm cap
 [[ $("$tool" get saved) == keep && $(cat "$clip") == entry32 ]] || fail 'delete isolation'
 print 'PASS  30-version cap, rm and clipboard preservation'
 
+"$tool" set --no-copy retry old
+"$tool" set --no-copy retry latest
+chmod 500 "$store/history"
+{ reject1 rm retry } always { chmod 700 "$store/history" }
+[[ $("$tool" get retry) == latest && $("$tool" get retry 1) == old ]] || fail 'failed rm hid key'
+"$tool" rm retry
+"$tool" set --no-copy retry fresh
+reject1 get retry 1
+
+# An interrupted v0.1.0 removal could leave archives without a head.
+"$tool" set --no-copy retry newer
+unlink "$store/$(keyfile retry)"
+"$tool" rm retry
+reject1 rm retry
+"$tool" set --no-copy retry clean
+reject1 get retry 1
+"$tool" rm retry
+[[ $("$tool" get saved) == keep && $(cat "$clip") == entry32 ]] || fail 'rm retry isolation'
+print 'PASS  failed rm, retry, archive-only removal and key reuse'
+
 "$tool" set mixed earlier
 "$tool" set mixed recent
 name=$(keyfile mixed)
