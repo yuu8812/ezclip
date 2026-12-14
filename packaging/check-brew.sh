@@ -15,6 +15,7 @@ for version in 0.0.1 0.0.2; do
     make dist VERSION="$version"
     archive="ezclip-$version.tar.gz"
     (cd dist && shasum -a 256 -c "$archive.sha256")
+    tar -xOf "dist/$archive" "ezclip-$version/Makefile" | grep -Fx "VERSION ?= $version"
     awk -v url="  url \"file://$PWD/dist/$archive\"" '
         /^  url / { print url; next }
         { print }

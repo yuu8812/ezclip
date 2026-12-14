@@ -1,29 +1,36 @@
-# Source releases
+# Shipping ezclip
 
-The Homebrew formula builds ezclip from a checksummed source archive rather than shipping a prebuilt binary. Homebrew builds target `-mcpu=apple-m1` so the formula works across Apple Silicon machines, while local `make` builds default to `-mcpu=native`.
-
-## Creating a release archive
-
-From a clean checkout, run the full verification suite and generate the archive and formula under `dist/`:
+Push a new stable tag on a commit that is already on `main`. For example, to ship 0.1.1 from the current remote tip, run
 
 ```sh
-make format-check
-make lint
-make test
-make sanitize
-make dist VERSION=0.1.0 REPOSITORY=owner/ezclip
+git fetch origin main --tags
+git tag -a v0.1.1 origin/main -m "ezclip 0.1.1"
+git push origin refs/tags/v0.1.1
+```
+
+Use a new `vMAJOR.MINOR.PATCH` number with no leading zeros. The tag determines the version in both the release archive and the Homebrew formula. The default version in the development checkout is independent.
+
+## Release workflow
+
+1. [Release](https://github.com/yuu8812/ezclip/actions/workflows/release.yml) runs the same macOS checks as a pull request, including two local Homebrew installations and an upgrade with settings preserved.
+2. On Ubuntu, the workflow checks the tag against `main`, normalizes tar metadata and builds a source archive, SHA-256 file and formula. It refuses a downgrade or a conflicting formula at the same version.
+3. It publishes the archive and checksum to GitHub Releases. Both files must download publicly and match the build byte for byte before the workflow pushes `Formula/ezclip.rb` to [the tap](https://github.com/yuu8812/homebrew-tap).
+4. A fresh Apple Silicon runner installs from the public tap, checks the version, manual and code signature, runs `brew test` and uninstalls the formula.
+
+The tap builds from source with `-mcpu=apple-m1`. Local builds default to `-mcpu=native`. Test commands use isolated stores. The upgrade script only runs on disposable GitHub-hosted runners.
+
+## Permissions and recovery
+
+Only the publish job requests write access to release assets. Its `homebrew` environment allows `v*` tags only. The environment secret `HOMEBREW_TAP_DEPLOY_KEY` holds the SSH private key paired with a write deploy key on `yuu8812/homebrew-tap`. Keep the key exclusive to this tap.
+
+For a transient failure, rerun the failed jobs on the original tag. An existing release is checked without replacing its assets. A matching formula needs no new commit. If only the install check failed, rerun that job. For a broken published build, fix it on main and ship a higher version. Do not move published tags or replace their archives.
+
+## Local packaging check
+
+```sh
+make dist VERSION=0.1.0 REPOSITORY=yuu8812/ezclip
 (cd dist && shasum -a 256 -c ezclip-0.1.0.tar.gz.sha256)
+ruby -c dist/ezclip.rb
 ```
 
-Upload `dist/ezclip-0.1.0.tar.gz` and its `.sha256` file to the matching GitHub release tag (`v0.1.0`), then copy `dist/ezclip.rb` to `Formula/ezclip.rb` in the tap repository. Avoid rebuilding the tarball after generating the formula, since tar metadata can change the archive checksum.
-
-Once published, verify the tap end-to-end:
-
-```sh
-brew install owner/tap/ezclip
-brew test owner/tap/ezclip
-```
-
-## CI verification
-
-On hosted macOS runners, [check-brew.sh](check-brew.sh) exercises `make dist`, local tap installation, version upgrade with settings preserved, `brew test`, code signature verification, `purge --yes`, and `brew uninstall` inside a temporary `HOME`. Adding prebuilt bottles later follows the [Homebrew tap documentation](https://docs.brew.sh/How-to-Create-and-Maintain-a-Tap); distributing standalone macOS binaries outside Homebrew would require signing and notarization.
+Use the workflow's archive for publication. A local tar implementation can produce different bytes.

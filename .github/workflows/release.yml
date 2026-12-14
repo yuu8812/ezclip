@@ -1,0 +1,99 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    if: github.repository == 'yuu8812/ezclip' && github.event.created
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: homebrew
+    concurrency: ezclip-homebrew
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Build the tagged source archive
+        run: |
+          git merge-base --is-ancestor HEAD origin/main
+          test "$(git rev-parse "refs/tags/$GITHUB_REF_NAME^{commit}")" = "$(git rev-parse HEAD)"
+          version=${GITHUB_REF_NAME#v}
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          # Normalize GNU tar metadata so a retry produces identical bytes.
+          TAR_OPTIONS='--sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner' \
+            make dist VERSION="$version"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          repository: yuu8812/homebrew-tap
+          ref: main
+          path: homebrew-tap
+          ssh-key: ${{ secrets.HOMEBREW_TAP_DEPLOY_KEY }}
+      - name: Check the tap version
+        run: |
+          if test -e homebrew-tap/Formula/ezclip.rb; then
+            current=$(awk -F'"' '/^  version / {print $2}' homebrew-tap/Formula/ezclip.rb)
+            test -n "$current"
+            if [[ "$current" == "$VERSION" ]]; then
+              cmp dist/ezclip.rb homebrew-tap/Formula/ezclip.rb
+            elif ! printf '%s\n' "$current" "$VERSION" | sort -V -C; then
+              echo "::error::Refusing to downgrade ezclip from $current to $VERSION"
+              exit 1
+            fi
+          fi
+      - name: Publish and verify the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          archive="ezclip-$VERSION.tar.gz"
+          if ! gh release view "$GITHUB_REF_NAME" >/dev/null; then
+            gh release create "$GITHUB_REF_NAME" --verify-tag --title "ezclip $VERSION" \
+              --notes 'Named clipboard history for coding agents on Apple Silicon Macs. Install with `brew install yuu8812/tap/ezclip`. See [agent setup](https://github.com/yuu8812/ezclip#agent-setup).' \
+              --generate-notes "dist/$archive" "dist/$archive.sha256"
+          fi
+          url="https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME"
+          for file in "$archive" "$archive.sha256"; do
+            curl -fsSL --retry 5 --retry-all-errors "$url/$file" -o "$file"
+            cmp "dist/$file" "$file"
+          done
+          sha256sum -c "$archive.sha256"
+      - name: Update the Homebrew formula
+        working-directory: homebrew-tap
+        run: |
+          install -Dm644 ../dist/ezclip.rb Formula/ezclip.rb
+          git add Formula/ezclip.rb
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m "ezclip $VERSION"
+            git push origin HEAD:main
+          fi
+
+  install:
+    needs: publish
+    runs-on: macos-15
+    timeout-minutes: 10
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_ANALYTICS: "1"
+    steps:
+      - name: Install from the public tap on a fresh Mac
+        run: |
+          brew install yuu8812/tap/ezclip
+          test "$(ezclip --version)" = "ezclip ${GITHUB_REF_NAME#v}"
+          test -f "$(brew --prefix yuu8812/tap/ezclip)/share/man/man1/ezclip.1"
+          codesign --verify --strict "$(command -v ezclip)"
+          brew test yuu8812/tap/ezclip
+          brew uninstall yuu8812/tap/ezclip

@@ -1,6 +1,6 @@
 class Ezclip < Formula
-  desc "Named clipboard history for terminal handoffs on macOS"
-  homepage "https://github.com/@REPOSITORY@"
+  desc "Named clipboard history for coding agents on macOS"
+  homepage "https://ezclip.dev"
   url "https://github.com/@REPOSITORY@/releases/download/v@VERSION@/@ARCHIVE@"
   version "@VERSION@"
   sha256 "@SHA256@"
@@ -20,6 +20,8 @@ class Ezclip < Formula
     ENV["HOME"] = testpath.to_s
     assert_equal "ezclip @VERSION@", shell_output("#{bin}/ezclip --version").strip
     assert_equal "2592000000", shell_output("#{bin}/ezclip ttl").strip
+    system bin/"ezclip", "set", "--no-copy", "handoff", "Bug fixed."
+    assert_equal "Bug fixed.", shell_output("#{bin}/ezclip get handoff")
     assert_equal "60000", shell_output("#{bin}/ezclip ttl 60000").strip
     system bin/"ezclip", "purge", "--yes"
     refute (testpath/".local/share/ezclip").exist?

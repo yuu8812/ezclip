@@ -9,7 +9,7 @@ case "$version" in
         exit 2
         ;;
 esac
-printf '%s\n' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || {
+printf '%s\n' "$version" | grep -Eq '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$' || {
     echo "VERSION must match MAJOR.MINOR.PATCH" >&2
     exit 2
 }
@@ -31,7 +31,8 @@ name="ezclip-$version"
 archive="$name.tar.gz"
 mkdir -p "$stage/$name/src" "$stage/$name/man" "$stage/$name/packaging" \
     "$stage/$name/vendor/utf8_range" "$stage/$name/docs" "$stage/$name/tests"
-cp .clang-format Makefile LICENSE README.md AGENTS.md "$stage/$name/"
+cp .clang-format LICENSE README.md AGENTS.md "$stage/$name/"
+sed "s/^VERSION ?= .*/VERSION ?= $version/" Makefile > "$stage/$name/Makefile"
 cp src/main.c src/store.c src/store.h src/pasteboard.c src/pasteboard.h "$stage/$name/src/"
 cp man/ezclip.1 "$stage/$name/man/"
 cp docs/design.md "$stage/$name/docs/"
